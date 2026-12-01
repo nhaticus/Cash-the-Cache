@@ -19,25 +19,30 @@ public class GameEndCanvas : MonoBehaviour
     [SerializeField] string sceneAfterGameEnd;
     [SerializeField] SingleAudio singleAudio; // stop music
 
-    void Start()
-    {
-        Initialize();
-    }
-
     public void Initialize()
     {
+        StartCoroutine(DisplayResults());
+    }
+
+    IEnumerator DisplayResults()
+    {
         int currentDays = DataSystem.Data.gameState.currentReplay;
-        int daysTotal = (int) DataSystem.GetItem("DaysTotal").statValue;
+        int daysTotal = (int)DataSystem.GetItem("DaysTotal").statValue;
         daysLeft = daysTotal - currentDays;
         daysText.text = daysLeft.ToString();
 
+        yield return new WaitForSeconds(1f);
+
         if (GameManager.Instance)
             money = GameManager.Instance.playerMoney;
-        moneyToEnd = (int) DataSystem.GetItem("MoneyToEnd").statValue;
+        moneyToEnd = (int)DataSystem.GetItem("MoneyToEnd").statValue;
         moneyText.text = "$" + money.ToString();
         moneyRequireText.text = "$" + moneyToEnd.ToString();
-        float percentage = (money / (float) moneyToEnd) * 100;
+
+        float percentage = (money / (float)moneyToEnd) * 100;
         moneyPercentageText.text = Mathf.Round(percentage * 10.0f) * 0.1f + "%";
+
+        yield return new WaitForSeconds(2f);
 
         CheckConditions();
     }

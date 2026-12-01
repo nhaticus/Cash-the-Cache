@@ -43,7 +43,7 @@ public class PoliceTimer : MonoBehaviour
             }
             else
             {
-                // stop decreasing timer and do TimerUp event
+                // timer finished
                 timeLeft = 0;
                 timerOn = false;
                 TimerFinished();
