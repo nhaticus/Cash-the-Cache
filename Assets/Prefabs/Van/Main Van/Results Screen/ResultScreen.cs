@@ -145,7 +145,7 @@ public class ResultScreen : MonoBehaviour
 
         // add together for new total
         int total = current + run;
-        totalText.text = total.ToString();
+        totalText.text = "$" + total.ToString();
     }
 
     // on clicking "Continue" button
