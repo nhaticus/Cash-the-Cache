@@ -1,18 +1,20 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.Localization.Components;
+using UnityEngine.Localization.SmartFormat.PersistentVariables;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class GameEndCanvas : MonoBehaviour
 {
     [Header("Days")]
-    int daysLeft;
-    [SerializeField] TMP_Text daysText;
+    public int daysLeft;
+    [SerializeField] TMP_Text daysAmountText;
 
     [Header("Money")]
-    int currentMoney, moneyToEnd;
-    [SerializeField] TMP_Text moneyText;
+    public int currentMoney, moneyToEnd;
+    [SerializeField] LocalizeStringEvent moneyText;
     [SerializeField] TMP_Text moneyRequireText;
     [SerializeField] TMP_Text moneyPercentageText;
     [SerializeField] Image fillBar;
@@ -22,6 +24,21 @@ public class GameEndCanvas : MonoBehaviour
     [SerializeField] GameObject winScene, loseScene;
     [SerializeField] string sceneAfterGameEnd;
     [SerializeField] SingleAudio singleAudio; // stop music
+
+    private void Start()
+    {
+        int daysTotal = (int)DataSystem.GetItem("DaysTotal").statValue;
+        daysAmountText.text = daysTotal.ToString();
+
+        moneyText.StringReference["money"] = new StringVariable { Value = "$0" };
+        moneyText.RefreshString();
+        moneyToEnd = (int)DataSystem.GetItem("MoneyToEnd").statValue;
+        moneyRequireText.text = "$" + moneyToEnd.ToString();
+        moneyPercentageText.text = 0.ToString("F1") + "%";
+
+        // just for testing
+        Initialize();
+    }
 
     public void Initialize()
     {
@@ -34,37 +51,37 @@ public class GameEndCanvas : MonoBehaviour
 
         yield return new WaitForSeconds(1f);
 
-        yield return StartCoroutine(RollMoney(2.5f));
-
-        if (GameManager.Instance)
-            currentMoney = GameManager.Instance.playerMoney;
-        moneyToEnd = (int)DataSystem.GetItem("MoneyToEnd").statValue;
-        moneyText.text = "$" + currentMoney.ToString();
-        moneyRequireText.text = "$" + moneyToEnd.ToString();
-
-        float percentage = (currentMoney / (float)moneyToEnd) * 100;
-        moneyPercentageText.text = Mathf.Round(percentage * 10.0f) * 0.1f + "%";
+        yield return StartCoroutine(RollMoney(2f));
 
         yield return new WaitForSeconds(2f);
 
         CheckConditions();
     }
 
-    IEnumerator RollDaysLeft(float timeToDecrease)
+    IEnumerator RollDaysLeft(float timeToDecrease = 2f)
     {
         int currentDays = DataSystem.Data.gameState.currentReplay;
         int daysTotal = (int)DataSystem.GetItem("DaysTotal").statValue;
-        daysLeft = daysTotal - currentDays;
-        daysText.text = daysTotal.ToString();
+        daysAmountText.text = daysTotal.ToString();
 
-        float time = 0;
+        daysLeft = Mathf.Clamp(daysTotal - currentDays, 0, daysTotal);
+        int diff = daysTotal - daysLeft;
+
+        // Scale duration
+        float minTime = 0.35f;
+        float secondsPerDay = 0.08f;
+        float scaledDuration = Mathf.Clamp(diff * secondsPerDay, minTime, timeToDecrease);
+
+        float time = scaledDuration;
         int daysScroll = daysTotal;
-        while (time < timeToDecrease)
+        while (time > 0)
         {
-            time += Time.deltaTime;
-            daysScroll = (int)((time / timeToDecrease) * daysLeft);
+            time -= Time.deltaTime;
+            float progress = Mathf.Max(0f, time) / scaledDuration;
 
-            daysText.text = daysScroll.ToString();
+            // start at 45 then go to daysLeft
+            daysScroll = daysLeft + Mathf.RoundToInt(progress * diff);
+            daysAmountText.text = daysScroll.ToString();
             yield return null;
 
             // if scrolled past days left
@@ -74,50 +91,58 @@ public class GameEndCanvas : MonoBehaviour
             }
         }
 
-        daysText.text = daysTotal.ToString();
+        daysAmountText.text = daysLeft.ToString();
     }
 
     IEnumerator RollMoney(float timeToDecrease)
     {
         if (GameManager.Instance)
             currentMoney = GameManager.Instance.playerMoney;
-        moneyToEnd = (int)DataSystem.GetItem("MoneyToEnd").statValue;
-        moneyText.text = "$" + currentMoney.ToString();
-        moneyRequireText.text = "$" + moneyToEnd.ToString();
-
+        
         float percentage = 0;
-        moneyPercentageText.text = Mathf.Round(percentage * 10.0f) * 0.1f + "%";
+        moneyPercentageText.text = (Mathf.Round(percentage * 10.0f) * 0.1f).ToString("F1") + "%";
 
         float time = 0;
         int moneyScroll = 0;
         int increaseAmount = 20;
-        moneyText.text = "$" + moneyScroll.ToString();
+
+        moneyText.StringReference["money"] = new StringVariable { Value = "$" + moneyScroll.ToString() };
+        moneyText.RefreshString();
+
         while (time < timeToDecrease)
         {
             time += Time.deltaTime;
 
             // set text
             moneyScroll = (int)((time / timeToDecrease) * currentMoney);
-            moneyText.text = moneyScroll.ToString();
+            moneyText.StringReference["money"] = new StringVariable { Value = "$" + moneyScroll.ToString() };
+            moneyText.RefreshString();
 
             percentage = (moneyScroll / (float) moneyToEnd) * 100;
-            moneyPercentageText.text = Mathf.Round(percentage * 10.0f) * 0.1f + "%";
-            fillBar.fillAmount = percentage;
+            moneyPercentageText.text = (Mathf.Round(percentage * 10.0f) * 0.1f).ToString("F1") + "%";
+            fillBar.fillAmount = percentage / 100;
 
             yield return null;
 
             // if the rollAmount is too big that it will go over the total amount lost, set number to difference
-            if (moneyScroll + increaseAmount > this.currentMoney)
+            if (moneyScroll + increaseAmount > currentMoney)
             {
                 increaseAmount = currentMoney - moneyScroll;
             }
         }
 
-        moneyText.text = currentMoney.ToString();
+        moneyText.StringReference["money"] = new StringVariable { Value = "$" + currentMoney.ToString() };
+        moneyText.RefreshString();
+
+        percentage = (currentMoney / (float) moneyToEnd) * 100;
+        moneyPercentageText.text = (Mathf.Round(percentage * 10.0f) * 0.1f).ToString("F1") + "%";
+        fillBar.fillAmount = percentage / 100;
     }
 
     void CheckConditions()
     {
+        Debug.Log("checking cutscene conditions");
+
         if(daysLeft <= 0)
         {
             // lose

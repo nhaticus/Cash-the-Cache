@@ -18,17 +18,12 @@ public class DaysInfo : MonoBehaviour
     int moneyToEnd = 10000; // when reach this, GOOD ending
     [SerializeField] TMP_Text moneyText, moneyRequireText;
 
-    [Header("Cutscene")]
-    [SerializeField] Transform canvasLocation;
-    [SerializeField] GameObject winScene, loseScene;
-    [SerializeField] string atEndScene;
-    [SerializeField] SingleAudio singleAudio; // stop music
-
+    /*
     [Header("Van")]
     [SerializeField] GameObject van; // stop van from doing anything on cutscene
     CarController carController;
     BuildingDetection buildingDetection;
-
+    */
     void Start()
     {
         int currentDays = DataSystem.Data.gameState.currentReplay;
@@ -65,6 +60,7 @@ public class DaysInfo : MonoBehaviour
         transform.localRotation = Quaternion.Euler(0, 0, rotAmount);
     }
 
+    /*
     void DisableVan()
     {
         carController = van.GetComponentInChildren<CarController>();
@@ -73,5 +69,6 @@ public class DaysInfo : MonoBehaviour
         carController.canDrive = false;
         buildingDetection.canInteract = false;
     }
+    */
 
 }
