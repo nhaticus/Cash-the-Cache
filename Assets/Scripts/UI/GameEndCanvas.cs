@@ -10,10 +10,12 @@ public class GameEndCanvas : MonoBehaviour
 {
     [Header("Days")]
     public int daysLeft;
+    [SerializeField] TMP_Text[] daysObjs; // used to hide/reveal
     [SerializeField] TMP_Text daysAmountText;
 
     [Header("Money")]
     public int currentMoney, moneyToEnd;
+    [SerializeField] TMP_Text[] moneyObjs; // used to hide/reveal
     [SerializeField] LocalizeStringEvent moneyText;
     [SerializeField] TMP_Text moneyRequireText;
     [SerializeField] TMP_Text moneyPercentageText;
@@ -42,15 +44,40 @@ public class GameEndCanvas : MonoBehaviour
 
     public void Initialize()
     {
+        // hide everything first
+        for(int i = 0; i < daysObjs.Length; i++)
+        {
+            daysObjs[i].alpha = 0;
+        }
+        for (int i = 0; i < moneyObjs.Length; i++)
+        {
+            moneyObjs[i].alpha = 0;
+        }
+    }
+
+    public void BeginDisplay()
+    {
         StartCoroutine(DisplayResults());
     }
 
     IEnumerator DisplayResults()
     {
+        // show days
+        for (int i = 0; i < daysObjs.Length; i++)
+        {
+            daysObjs[i].alpha = 1;
+        }
+        yield return new WaitForSeconds(0.75f);
         yield return StartCoroutine(RollDaysLeft(2f));
 
         yield return new WaitForSeconds(1f);
 
+        // show money
+        for (int i = 0; i < moneyObjs.Length; i++)
+        {
+            moneyObjs[i].alpha = 1;
+        }
+        yield return new WaitForSeconds(0.75f);
         yield return StartCoroutine(RollMoney(2f));
 
         yield return new WaitForSeconds(2f);

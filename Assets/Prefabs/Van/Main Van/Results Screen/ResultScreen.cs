@@ -44,13 +44,13 @@ public class ResultScreen : MonoBehaviour
     [SerializeField] GameObject continueButton;
     [SerializeField] string nextScene = "Shop";
 
-    /*
+    
     // testing: REMOVE LATER
     private void Start()
     {
-        Instantiate(gameEndCanvas, canvasLocation);
+        OnContinue();
     }
-    */
+    
 
     public void Begin()
     {
@@ -161,15 +161,30 @@ public class ResultScreen : MonoBehaviour
             money = GameManager.Instance.playerMoney;
         moneyToEnd = (int) DataSystem.GetItem("MoneyToEnd").statValue;
 
+
+        // create canvas but don't show yet
+        GameObject endCanvas = Instantiate(gameEndCanvas, canvasLocation);
+        endCanvas.GetComponent<GameEndCanvas>().Initialize();
+        
+
+        // wait until initialize completed
+        endCanvas.GetComponent<GameEndCanvas>().BeginDisplay();
+        /*
         if (daysLeft <= 0 || money >= moneyToEnd)
         {
+            // create canvas but don't show yet
             GameObject endCanvas = Instantiate(gameEndCanvas, canvasLocation);
             endCanvas.GetComponent<GameEndCanvas>().Initialize();
+            endCanvas.SetActive(false);
+
+            // wait until initialize completed
+            endCanvas.GetComponent<GameEndCanvas>().BeginDisplay();
         }
         else // no end condition, go to next scene
         {
             SceneManager.LoadScene(nextScene);
         }
+        */
 
     }
 
