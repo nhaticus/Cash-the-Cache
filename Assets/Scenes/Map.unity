@@ -47766,8 +47766,10 @@ MonoBehaviour:
   - name: music
     clip: {fileID: 8300000, guid: dabc43e225057a7479cdfe580749a98d, type: 3}
   sfxSounds: []
-  musicSources: []
-  sfxSources: []
+  musicSources:
+  - {fileID: 603922673}
+  sfxSources:
+  - {fileID: 46670884}
 --- !u!4 &315881801
 Transform:
   m_ObjectHideFlags: 0
@@ -116949,6 +116951,27 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 915324318}
     m_Modifications:
+    - target: {fileID: 1479591115311317058, guid: c057c3fd97e3d0247ba67e60927e898f,
+        type: 3}
+      propertyPath: van
+      value: 
+      objectReference: {fileID: 946169100}
+    - target: {fileID: 1479591115311317058, guid: c057c3fd97e3d0247ba67e60927e898f,
+        type: 3}
+      propertyPath: gameAudio
+      value: 
+      objectReference: {fileID: 315881800}
+    - target: {fileID: 1479591115311317058, guid: c057c3fd97e3d0247ba67e60927e898f,
+        type: 3}
+      propertyPath: gameEndCanvas
+      value: 
+      objectReference: {fileID: 5051480088131399804, guid: 24cc27d46a681a34fa3a14ab9bf2b632,
+        type: 3}
+    - target: {fileID: 1479591115311317058, guid: c057c3fd97e3d0247ba67e60927e898f,
+        type: 3}
+      propertyPath: canvasLocation
+      value: 
+      objectReference: {fileID: 915324318}
     - target: {fileID: 5940105864786865295, guid: c057c3fd97e3d0247ba67e60927e898f,
         type: 3}
       propertyPath: m_Pivot.x
@@ -144207,6 +144230,12 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ac760f36d448e014083467627369166d, type: 3}
+--- !u!1 &946169100 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 941684707619494743, guid: ac760f36d448e014083467627369166d,
+    type: 3}
+  m_PrefabInstance: {fileID: 946169099}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &946366413
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -10,12 +10,15 @@ public class GameEndCanvas : MonoBehaviour
 {
     [Header("Days")]
     public int daysLeft;
-    [SerializeField] TMP_Text[] daysObjs; // used to hide/reveal
+    int currentDays;
+    int daysTotal;
     [SerializeField] TMP_Text daysAmountText;
 
     [Header("Money")]
-    public int currentMoney, moneyToEnd;
-    [SerializeField] TMP_Text[] moneyObjs; // used to hide/reveal
+    public int currentMoney;
+    public int moneyToEnd;
+    [SerializeField] TMP_Text[] moneyTextObjs; // used to hide/reveal
+    [SerializeField] GameObject[] moneyObjs; // to hide/reveal
     [SerializeField] LocalizeStringEvent moneyText;
     [SerializeField] TMP_Text moneyRequireText;
     [SerializeField] TMP_Text moneyPercentageText;
@@ -25,13 +28,15 @@ public class GameEndCanvas : MonoBehaviour
     [SerializeField] Transform canvasLocation;
     [SerializeField] GameObject winScene, loseScene;
     [SerializeField] string sceneAfterGameEnd;
-    [SerializeField] SingleAudio singleAudio; // stop music
 
     private void Start()
     {
-        int daysTotal = (int)DataSystem.GetItem("DaysTotal").statValue;
+        daysTotal = (int) DataSystem.GetItem("DaysTotal").statValue;
+        currentDays = DataSystem.Data.gameState.currentReplay;
         daysAmountText.text = daysTotal.ToString();
 
+        if (GameManager.Instance)
+            currentMoney = GameManager.Instance.playerMoney;
         moneyText.StringReference["money"] = new StringVariable { Value = "$0" };
         moneyText.RefreshString();
         moneyToEnd = (int)DataSystem.GetItem("MoneyToEnd").statValue;
@@ -45,13 +50,13 @@ public class GameEndCanvas : MonoBehaviour
     public void Initialize()
     {
         // hide everything first
-        for(int i = 0; i < daysObjs.Length; i++)
+        for (int i = 0; i < moneyTextObjs.Length; i++)
         {
-            daysObjs[i].alpha = 0;
+            moneyTextObjs[i].alpha = 0;
         }
         for (int i = 0; i < moneyObjs.Length; i++)
         {
-            moneyObjs[i].alpha = 0;
+            moneyObjs[i].SetActive(false);
         }
     }
 
@@ -62,49 +67,51 @@ public class GameEndCanvas : MonoBehaviour
 
     IEnumerator DisplayResults()
     {
-        // show days
-        for (int i = 0; i < daysObjs.Length; i++)
-        {
-            daysObjs[i].alpha = 1;
-        }
         yield return new WaitForSeconds(0.75f);
-        yield return StartCoroutine(RollDaysLeft(2f));
+
+        // roll days using scaled duration
+        daysLeft = Mathf.Clamp(daysTotal - currentDays, 0, daysTotal);
+        int diff = daysTotal - daysLeft;
+        float minDaysTime = 0.4f; float maxDaysTime = 3f;
+        float secondsPerDay = 0.08f;
+        float scaledDaysDuration = Mathf.Clamp(diff * secondsPerDay, minDaysTime, maxDaysTime);
+        yield return StartCoroutine(RollDaysLeft(scaledDaysDuration));
 
         yield return new WaitForSeconds(1f);
 
-        // show money
+        // reveal money objects
+        for (int i = 0; i < moneyTextObjs.Length; i++)
+        {
+            moneyTextObjs[i].alpha = 1;
+        }
         for (int i = 0; i < moneyObjs.Length; i++)
         {
-            moneyObjs[i].alpha = 1;
+            moneyObjs[i].SetActive(true);
         }
         yield return new WaitForSeconds(0.75f);
-        yield return StartCoroutine(RollMoney(2f));
 
-        yield return new WaitForSeconds(2f);
+        // scale money roll duration
+        float minMoneyTime = 0.4f; float maxMoneyTime = 4.5f;
+        float secondsPerHundredMoney = 0.085f;
+        float scaledMoneyDuration = Mathf.Clamp(Mathf.Round(currentMoney / 100) * secondsPerHundredMoney, minMoneyTime, maxMoneyTime);
+        Debug.Log("show money duration: " + scaledMoneyDuration);
+        yield return StartCoroutine(RollMoney(scaledMoneyDuration));
 
-        CheckConditions();
+        yield return new WaitForSeconds(1f);
+
+        DetermineCutsceneConditions();
     }
 
     IEnumerator RollDaysLeft(float timeToDecrease = 2f)
     {
-        int currentDays = DataSystem.Data.gameState.currentReplay;
-        int daysTotal = (int)DataSystem.GetItem("DaysTotal").statValue;
-        daysAmountText.text = daysTotal.ToString();
-
-        daysLeft = Mathf.Clamp(daysTotal - currentDays, 0, daysTotal);
         int diff = daysTotal - daysLeft;
 
-        // Scale duration
-        float minTime = 0.35f;
-        float secondsPerDay = 0.08f;
-        float scaledDuration = Mathf.Clamp(diff * secondsPerDay, minTime, timeToDecrease);
-
-        float time = scaledDuration;
         int daysScroll = daysTotal;
-        while (time > 0)
+        float totalTime = timeToDecrease;
+        while (timeToDecrease > 0)
         {
-            time -= Time.deltaTime;
-            float progress = Mathf.Max(0f, time) / scaledDuration;
+            timeToDecrease -= Time.deltaTime;
+            float progress = Mathf.Max(0f, timeToDecrease) / totalTime;
 
             // start at 45 then go to daysLeft
             daysScroll = daysLeft + Mathf.RoundToInt(progress * diff);
@@ -121,11 +128,8 @@ public class GameEndCanvas : MonoBehaviour
         daysAmountText.text = daysLeft.ToString();
     }
 
-    IEnumerator RollMoney(float timeToDecrease)
+    IEnumerator RollMoney(float timeToDecrease = 2f)
     {
-        if (GameManager.Instance)
-            currentMoney = GameManager.Instance.playerMoney;
-        
         float percentage = 0;
         moneyPercentageText.text = (Mathf.Round(percentage * 10.0f) * 0.1f).ToString("F1") + "%";
 
@@ -166,7 +170,7 @@ public class GameEndCanvas : MonoBehaviour
         fillBar.fillAmount = percentage / 100;
     }
 
-    void CheckConditions()
+    void DetermineCutsceneConditions()
     {
         Debug.Log("checking cutscene conditions");
 
@@ -194,9 +198,6 @@ public class GameEndCanvas : MonoBehaviour
         Cutscene cutscene = obj.GetComponent<Cutscene>();
         cutscene.Initialize();
         cutscene.CutsceneFinished += AtCutsceneEnd;
-
-        singleAudio.StopAllMusic();
-        singleAudio.StopAllSFX();
     }
 
     void AtCutsceneEnd()

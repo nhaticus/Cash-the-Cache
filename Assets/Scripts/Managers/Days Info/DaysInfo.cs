@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class DaysInfo : MonoBehaviour
 {
@@ -18,12 +17,14 @@ public class DaysInfo : MonoBehaviour
     int moneyToEnd = 10000; // when reach this, GOOD ending
     [SerializeField] TMP_Text moneyText, moneyRequireText;
 
-    /*
+    [Header("Cutscene")]
+    [SerializeField] SingleAudio gameAudio;
+    [SerializeField] GameObject gameEndCanvas;
+    [SerializeField] Transform canvasLocation;
+
     [Header("Van")]
     [SerializeField] GameObject van; // stop van from doing anything on cutscene
-    CarController carController;
-    BuildingDetection buildingDetection;
-    */
+    
     void Start()
     {
         int currentDays = DataSystem.Data.gameState.currentReplay;
@@ -33,11 +34,21 @@ public class DaysInfo : MonoBehaviour
 
         if (GameManager.Instance)
             money = GameManager.Instance.playerMoney;
+
         moneyToEnd = (int)DataSystem.GetItem("MoneyToEnd").statValue;
         moneyText.text = "$" + money.ToString();
         moneyRequireText.text = "$" + moneyToEnd.ToString();
 
         SetRotation();
+
+        StartCoroutine(WaitAndCheckConditions());
+        
+    }
+
+    IEnumerator WaitAndCheckConditions()
+    {
+        yield return new WaitForSeconds(0.2f);
+        CheckEndConditions();
     }
 
     private void Update()
@@ -60,15 +71,40 @@ public class DaysInfo : MonoBehaviour
         transform.localRotation = Quaternion.Euler(0, 0, rotAmount);
     }
 
-    /*
+
+    void CheckEndConditions()
+    {
+        /*
+        if (daysLeft <= 0 || money >= moneyToEnd)
+        {
+            DisableVan();
+            gameAudio.StopAllSFX();
+            gameAudio.StopAllMusic();
+
+            // create canvas but don't show yet
+            GameObject endCanvas = Instantiate(gameEndCanvas, canvasLocation);
+            endCanvas.GetComponent<GameEndCanvas>().Initialize();
+            endCanvas.SetActive(false);
+
+            // wait until initialize completed
+            endCanvas.GetComponent<GameEndCanvas>().BeginDisplay();
+        }
+        */
+        DisableVan();
+        gameAudio.StopAllSFX();
+        gameAudio.StopAllMusic();
+
+        GameObject endCanvas = Instantiate(gameEndCanvas, canvasLocation);
+        endCanvas.GetComponent<GameEndCanvas>().Initialize();
+        endCanvas.GetComponent<GameEndCanvas>().BeginDisplay();
+    }
+
     void DisableVan()
     {
-        carController = van.GetComponentInChildren<CarController>();
-        buildingDetection = van.GetComponentInChildren<BuildingDetection>();
-
-        carController.canDrive = false;
-        buildingDetection.canInteract = false;
+        van.GetComponentInChildren<SingleAudio>().StopAllSFX();
+        van.GetComponentInChildren<CarController>().canDrive = false;
+        van.GetComponentInChildren<BuildingDetection>().canInteract = false;
     }
-    */
+    
 
 }

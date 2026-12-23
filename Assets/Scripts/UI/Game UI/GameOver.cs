@@ -42,8 +42,7 @@ public class GameOver : MonoBehaviour
 
     public void PlayerLose()
     {
-        if (GameManager.Instance == false)
-            return;
+        DataSystem.Data.gameState.currentReplay++;
 
         // set flashlight to off
         Item flashlight = DataSystem.GetOrCreateItem("Flashlight");
