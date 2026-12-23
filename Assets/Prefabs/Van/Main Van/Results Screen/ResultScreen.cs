@@ -7,6 +7,7 @@ using UnityEngine.Localization;
 using UnityEngine.Localization.Components;
 using UnityEngine.Localization.SmartFormat.PersistentVariables;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 /*
  * Results screen that shows when you leave a level
@@ -172,21 +173,12 @@ public class ResultScreen : MonoBehaviour
             money = GameManager.Instance.playerMoney;
         moneyToEnd = (int) DataSystem.GetItem("MoneyToEnd").statValue;
 
-        // TESTING: FORCING END CANVAS TO SHOW
-
-        // stop van sfx
-        vanAudio.StopAllSFX();
-        singleAudio.StopAllSFX();
-
-        GameEndCanvas endCanvas = Instantiate(gameEndCanvas, canvasLocation).GetComponent<GameEndCanvas>();
-        endCanvas.Initialize();
-        endCanvas.BeginDisplay();
-
-
-        /*
         if (daysLeft <= 0 || money >= moneyToEnd)
         {
-            // create canvas but don't show yet
+            vanAudio.StopAllSFX();
+            singleAudio.StopAllSFX();
+
+            // create game end canvas
             GameObject endCanvas = Instantiate(gameEndCanvas, canvasLocation);
             endCanvas.GetComponent<GameEndCanvas>().Initialize();
             endCanvas.SetActive(false);
@@ -198,7 +190,7 @@ public class ResultScreen : MonoBehaviour
         {
             SceneManager.LoadScene(nextScene);
         }
-        */
+        
     }
 
 }

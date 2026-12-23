@@ -74,7 +74,6 @@ public class DaysInfo : MonoBehaviour
 
     void CheckEndConditions()
     {
-        /*
         if (daysLeft <= 0 || money >= moneyToEnd)
         {
             DisableVan();
@@ -89,14 +88,6 @@ public class DaysInfo : MonoBehaviour
             // wait until initialize completed
             endCanvas.GetComponent<GameEndCanvas>().BeginDisplay();
         }
-        */
-        DisableVan();
-        gameAudio.StopAllSFX();
-        gameAudio.StopAllMusic();
-
-        GameObject endCanvas = Instantiate(gameEndCanvas, canvasLocation);
-        endCanvas.GetComponent<GameEndCanvas>().Initialize();
-        endCanvas.GetComponent<GameEndCanvas>().BeginDisplay();
     }
 
     void DisableVan()

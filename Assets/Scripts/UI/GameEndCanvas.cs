@@ -94,7 +94,6 @@ public class GameEndCanvas : MonoBehaviour
         float minMoneyTime = 0.4f; float maxMoneyTime = 4.5f;
         float secondsPerHundredMoney = 0.085f;
         float scaledMoneyDuration = Mathf.Clamp(Mathf.Round(currentMoney / 100) * secondsPerHundredMoney, minMoneyTime, maxMoneyTime);
-        Debug.Log("show money duration: " + scaledMoneyDuration);
         yield return StartCoroutine(RollMoney(scaledMoneyDuration));
 
         yield return new WaitForSeconds(1f);
